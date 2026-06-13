@@ -1,0 +1,209 @@
+openapi: 3.0.0
+
+info:
+  title: GitHub API
+  version: 1.0.0
+  description: This API allows you to create, retrieve, update, and delete the repositories.
+  contact:
+    name: Manohara
+    url: https://www.Manohara.com
+
+servers:
+  - url: https://api.github.com
+    description: GitHub REST API Production Server
+
+security:
+  - BearerAuth: []
+
+paths:
+  /repos/{owner}/{repo}:
+    get:
+      tags:
+        - Retrieve the repository
+      summary: Get a specific repository
+      description: Retrieves the information of a specific repository
+      operationId: getRepo
+      parameters:
+        - name: owner
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the owner
+        - name: repo
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the repository
+      responses:
+        '200':
+          description: Request successful
+        '401':
+          description: Unauthorized — missing or invalid token
+        '404':
+          description: Resource does not exist
+    patch:
+      tags:
+        - Partially update the repository
+      summary: Update a specific repository
+      description: Partially updates the information of a specific repository
+      operationId: patchRepo
+      requestBody:
+        required: true
+        content:
+          application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateRepoBody'
+      parameters:
+        - name: owner
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the owner
+        - name: repo
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the repository
+      responses:
+        '400':
+          description: Bad Request - missing fields
+        '401':
+          description: Unauthorized — missing or invalid token
+        '403':
+          description: Forbidden - Access is not available
+        '404':
+          description: Resource does not exist
+    delete:
+      tags:
+        - Delete a repository
+      summary: Delete a specific repository
+      operationId: deleteRepo
+      parameters:
+        - name: owner
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the owner
+        - name: repo
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the repository
+      responses:
+      '204':
+        description: No content
+      '401':
+        description: Unauthorized
+      '403':
+        description: Forbidden
+      '404':
+        description: Not found
+  /user/repos:
+    post:
+      tags:
+        - Create a repository
+      summary: Create a repository
+      operationId: createRepository
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRepoBody'
+    responses:
+      '201':
+        description: Request successful
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Repository'
+      '400':
+        description: Bad Request
+      '401':
+        description: Unauthorized
+  /repos/{owner}/{repo}/contributors:
+    get:
+      tags:
+        - Contributors
+      summary: List repository contributors
+      description: Retrieves a list of contributors for a specific repository
+      operationId: listContributors
+      parameters:
+        - name: owner
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the owner
+        - name: repo
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Name of the repository
+      responses:
+        '200':
+          description: Request successful
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Contributor'
+        '401':
+          description: Unauthorized — missing or invalid token
+        '404':
+          description: Resource does not exist
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Contributor:
+      type: object
+      properties:
+        login:
+          type: string
+        id:
+          type: integer
+        contributions:
+          type: integer
+  Repository:
+    type: object
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      full_name:
+        type: string
+      private:
+        type: boolean
+      description:
+        type: string
+  CreateRepoBody:
+    type: object
+    properties:
+      name:
+        type: string
+      description:
+        type: string
+      private:
+        type: boolean
+  UpdateRepoBody:
+    type: object
+    properties:
+      name:
+        type: string
+      description:
+        type: string
+      private:
+        type: boolean
